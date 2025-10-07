@@ -226,7 +226,100 @@ const generateMockData = (count = 100) => {
   }));
 };
 
-// Demo App
+/* BACKEND INTEGRATION - Complete Example
+// Replace the Demo App with this pattern when backend is ready
+
+export default function App() {
+  const [rowData, setRowData] = useState([]);
+  const [totalRows, setTotalRows] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  
+  // Store current state for API calls
+  const [currentFilters, setCurrentFilters] = useState({});
+  const [currentSort, setCurrentSort] = useState([]);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [currentPageSize, setCurrentPageSize] = useState(20);
+
+  // Centralized data fetching function
+  const fetchData = useCallback(async (filters, sort, page, pageSize) => {
+    setLoading(true);
+    try {
+      const response = await fetch('/api/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          filters,
+          sort,
+          page,
+          pageSize
+        })
+      });
+      
+      if (!response.ok) throw new Error('Failed to fetch data');
+      
+      const data = await response.json();
+      setRowData(data.rows); // Array of row objects
+      setTotalRows(data.totalCount); // Total number of records
+      
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      // Handle error (show toast notification, etc.)
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Initial data load
+  useEffect(() => {
+    fetchData(currentFilters, currentSort, currentPage, currentPageSize);
+  }, []);
+
+  const handleFilterChanged = useCallback((filterModel) => {
+    setCurrentFilters(filterModel);
+    setCurrentPage(0); // Reset to first page
+    fetchData(filterModel, currentSort, 0, currentPageSize);
+  }, [currentSort, currentPageSize, fetchData]);
+
+  const handleSortChanged = useCallback((sortModel) => {
+    setCurrentSort(sortModel);
+    setCurrentPage(0); // Reset to first page
+    fetchData(currentFilters, sortModel, 0, currentPageSize);
+  }, [currentFilters, currentPageSize, fetchData]);
+
+  const handlePaginationChanged = useCallback((paginationState) => {
+    setCurrentPage(paginationState.page);
+    setCurrentPageSize(paginationState.pageSize);
+    fetchData(currentFilters, currentSort, paginationState.page, paginationState.pageSize);
+  }, [currentFilters, currentSort, fetchData]);
+
+  // ... rest of the component
+}
+
+// Expected Backend API Response Format:
+// {
+//   "rows": [...],           // Array of data objects
+//   "totalCount": 1000,      // Total number of records (for pagination)
+//   "page": 0,               // Current page number
+//   "pageSize": 20           // Records per page
+// }
+
+// Expected Backend API Request Format:
+// {
+//   "filters": {
+//     "name": { "filterType": "text", "type": "contains", "filter": "john" },
+//     "age": { "filterType": "number", "type": "greaterThan", "filter": 25 }
+//   },
+//   "sort": [
+//     { "colId": "name", "sort": "asc" },
+//     { "colId": "salary", "sort": "desc" }
+//   ],
+//   "page": 0,
+//   "pageSize": 20
+// }
+*/
+
+// Demo App (using mock data)
 export default function App() {
   const [mockData] = useState(() => generateMockData(100));
   const [selectedRows, setSelectedRows] = useState([]);
@@ -263,17 +356,86 @@ export default function App() {
 
   const handleFilterChanged = useCallback((filterModel) => {
     console.log('Filter changed:', filterModel);
+    
+    /* BACKEND INTEGRATION - Filter Changed
     // When backend is ready, send filterModel to API
+    const fetchFilteredData = async () => {
+      try {
+        const response = await fetch('/api/data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filters: filterModel,
+            page: 0, // Reset to first page on filter change
+            pageSize: 20,
+            sort: [] // Include current sort state
+          })
+        });
+        const data = await response.json();
+        // Update rowData state with data.rows
+        // Update totalRows if using server-side pagination
+      } catch (error) {
+        console.error('Error fetching filtered data:', error);
+      }
+    };
+    fetchFilteredData();
+    */
   }, []);
 
   const handleSortChanged = useCallback((sortModel) => {
     console.log('Sort changed:', sortModel);
+    
+    /* BACKEND INTEGRATION - Sort Changed
     // When backend is ready, send sortModel to API
+    const fetchSortedData = async () => {
+      try {
+        const response = await fetch('/api/data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filters: {}, // Include current filter state
+            page: 0, // Reset to first page on sort change
+            pageSize: 20,
+            sort: sortModel // Example: [{ colId: 'name', sort: 'asc' }]
+          })
+        });
+        const data = await response.json();
+        // Update rowData state with data.rows
+        // Update totalRows if needed
+      } catch (error) {
+        console.error('Error fetching sorted data:', error);
+      }
+    };
+    fetchSortedData();
+    */
   }, []);
 
   const handlePaginationChanged = useCallback((paginationState) => {
     console.log('Pagination changed:', paginationState);
+    
+    /* BACKEND INTEGRATION - Pagination Changed
     // When backend is ready, fetch new page from API
+    const fetchPageData = async () => {
+      try {
+        const response = await fetch('/api/data', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filters: {}, // Include current filter state
+            page: paginationState.page, // Current page number
+            pageSize: paginationState.pageSize, // Rows per page
+            sort: [] // Include current sort state
+          })
+        });
+        const data = await response.json();
+        // Update rowData state with data.rows
+        // Update totalRows: data.totalCount
+      } catch (error) {
+        console.error('Error fetching page data:', error);
+      }
+    };
+    fetchPageData();
+    */
   }, []);
 
   const handleSelectionChanged = useCallback((rows) => {
